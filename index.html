@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Interactive Margin Calculator</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;max-width:100vw;overflow-x:hidden;padding-top:var(--safe-top);padding-bottom:calc(var(--safe-bottom) + 56px)}
+body.is-pro{padding-bottom:calc(var(--safe-bottom) + 12px)}
+.app-shell{width:100%;max-width:430px;margin-inline:auto}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased">
+<div class="app-shell min-h-screen flex flex-col bg-slate-50 shadow-sm sm:my-2 sm:rounded-2xl overflow-hidden border border-slate-200/80">
+  <div class="bg-slate-950 text-white px-3 py-2 flex items-center justify-between gap-1.5 border-b border-slate-800">
+    <button id="openProBtn" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold"><span>★</span><span id="proBadgeText">Go Pro</span></button>
+    <div class="flex items-center gap-1.5 min-w-0">
+      <button id="openSkusBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-100 text-xs font-semibold"><span>SKUs</span><span id="skuCountBadge" class="px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-bold leading-none">0</span></button>
+      <button id="openInfoBtn" type="button" aria-label="App Info &amp; Formulas" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">i</button>
+      <button id="clearAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold">Clear</button>
+    </div>
+  </div>
+
+  <header class="bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white px-4 pt-3.5 pb-4 border-b border-indigo-900/50">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Beverage Industry</span>
+      <span id="tierIndicator" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">Free Tier</span>
+    </div>
+    <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Interactive Margin Calculator</h1>
+    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
+  </header>
+
+  <main class="flex-1 px-3 py-3 space-y-3">
+    <section aria-label="Quick Presets" class="bg-white rounded-xl p-2.5 border border-slate-200">
+      <div class="flex items-center justify-between mb-1.5"><span class="text-[10px] font-bold tracking-wider uppercase text-slate-400">Presets</span><span class="flex items-center gap-1.5"><span id="presetHint" class="text-[10px] text-slate-400">Tap to load</span><button id="editPresetsBtn" type="button" class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700"><span id="editPresetsLabel">Edit</span> <span id="presetProTag" class="text-amber-600">(Pro)</span></button><button id="addPresetBtn" type="button" class="px-2 py-0.5 rounded-md bg-indigo-600 text-[10px] font-bold text-white">+ Add</button></span></div>
+      <div id="presetGrid" class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-preset="4cans" class="text-left px-2 py-2 rounded-lg border border-slate-200"><div class="text-[11px] font-bold text-slate-800 truncate">4 Cans</div><div class="text-[10px] text-slate-500 truncate">$13.02 · $0.40 · 32%</div></button>
+        <button type="button" data-preset="bottle" class="text-left px-2 py-2 rounded-lg border border-slate-200"><div class="text-[11px] font-bold text-slate-800 truncate">Bottle</div><div class="text-[10px] text-slate-500 truncate">$12.99 · $0.10 · 32%</div></button>
+        <button type="button" data-preset="standard" class="text-left px-2 py-2 rounded-lg border border-slate-200"><div class="text-[11px] font-bold text-slate-800 truncate">Standard</div><div class="text-[10px] text-slate-500 truncate">$9.99 · $0.10 · 29%</div></button>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-800">Full Cost <span class="font-normal text-slate-500">(Invoice incl. Deposit &amp; Tax)</span></div>
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">Input</span>
+      </div>
+      <div class="relative">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+        <input id="fullCostInput" type="number" step="0.01" min="0" value="1.68" inputmode="decimal" class="w-full pl-7 pr-3 py-2.5 rounded-lg border border-slate-300 outline-none text-base font-bold text-slate-900 bg-white" />
+      </div>
+      <div class="pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-bold tracking-wide uppercase text-slate-500">Less Deposit</span>
+          <div class="flex items-center gap-1">
+            <button type="button" data-deposit="0.10" class="px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white">$0.10</button>
+            <button type="button" data-deposit="0.25" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">$0.25</button>
+            <button type="button" data-deposit="0.40" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">$0.40</button>
+          </div>
+        </div>
+        <div class="relative">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
+          <input id="depositInput" type="number" step="0.01" min="0" value="0.10" inputmode="decimal" class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" />
+        </div>
+      </div>
+      <div class="pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-bold tracking-wide uppercase text-slate-500">Less Tax</span>
+          <span id="taxDivisorLabel" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-mono font-semibold">÷ 1.05</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input id="taxRateInput" type="number" step="0.1" min="0" max="100" value="5" inputmode="decimal" class="w-full pl-3 pr-7 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" />
+            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+          </div>
+          <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-right min-w-[112px]">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Stripped Cost</div>
+            <div id="strippedCostDisplay" class="text-sm font-extrabold text-indigo-700">$1.50</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Target Gross Margin</span><span id="marginBadge" class="text-xs font-extrabold text-indigo-600">32.0%</span></div>
+      <input id="marginSlider" type="range" min="5" max="75" step="0.5" value="32" class="w-full accent-indigo-600 h-2 bg-slate-200 rounded-lg cursor-pointer" />
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <div class="p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-100"><div class="text-[10px] font-semibold text-indigo-700 uppercase">Retail Price</div><div id="retailPriceDisplay" class="text-base font-extrabold text-slate-900 mt-0.5">$2.21</div></div>
+        <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100"><div class="text-[10px] font-semibold text-emerald-700 uppercase">Gross Profit</div><div id="grossProfitDisplay" class="text-base font-extrabold text-emerald-700 mt-0.5">$0.71</div></div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] font-semibold text-slate-600 uppercase">Markup</div><div id="markupDisplay" class="text-base font-extrabold text-slate-800 mt-0.5">47.1%</div></div>
+      </div>
+      <div class="pt-1">
+        <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1"><span>Stripped Cost Share</span><span>Gross Margin Share</span></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+          <div id="costBar" class="bg-indigo-600 h-full" style="width:68%"></div>
+          <div id="profitBar" class="bg-emerald-500 h-full" style="width:32%"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+      <div class="flex gap-2">
+        <input id="skuNameInput" type="text" placeholder="SKU name (e.g., Lager 4pk)" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 outline-none text-xs font-medium text-slate-800" />
+        <button id="saveSkuBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save SKU</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="copySummaryBtn" type="button" class="col-span-2 py-2 px-3 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Copy Summary</button>
+        
+      </div>
+      <p id="statusFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px]"></p>
+    </section>
+  <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
+      <button id="exportCsvBtn" type="button" class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Export CSV <span id="csvProTag" class="text-amber-400">(Pro)</span></button>
+      <p id="csvFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px] text-center"></p>
+      <button id="backupBtn" type="button" class="w-full py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Backup / Restore Presets</button>
+    </section>
+  </main>
+</div>
+
+<div id="ad-banner-slot" class="fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white border-t border-slate-800 px-3 py-2" style="padding-bottom:calc(var(--safe-bottom) + 8px)">
+  <div class="app-shell flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0"><span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">AD</span><span class="text-[11px] text-slate-200 truncate">AdMob Banner • Free Tier</span></div>
+    <button id="bannerUpgradeBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 text-[11px] font-bold">$0.99/mo Pro</button>
+  </div>
+</div>
+
+<div id="skusModal" class="fixed inset-0 z-40 hidden bg-slate-950/60 items-end sm:items-center justify-center p-3">
+  <div class="bg-white w-full max-w-[430px] rounded-2xl p-4 max-h-[82dvh] flex flex-col shadow-xl">
+    <div class="flex items-center justify-between pb-2.5 border-b border-slate-100"><h2 class="text-sm font-extrabold text-slate-900">Saved SKUs</h2><button id="closeSkusBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">Close</button></div>
+    <input id="skuSearchInput" type="text" placeholder="Search saved SKUs..." class="mt-2.5 px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none" />
+    <div id="skuListContainer" class="mt-2.5 space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+  </div>
+</div>
+
+<div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 items-center justify-center p-4">
+  <div class="bg-white w-full max-w-xs rounded-2xl p-4 shadow-xl space-y-3">
+    <h3 class="text-sm font-extrabold text-slate-900">Confirm Delete</h3>
+    <p id="deleteConfirmText" class="text-xs text-slate-600 leading-relaxed">Are you sure you want to delete this SKU?</p>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button id="confirmDeleteNoBtn" type="button" class="py-2 rounded-lg bg-slate-100 text-xs font-bold text-slate-800">No</button>
+      <button id="confirmDeleteYesBtn" type="button" class="py-2 rounded-lg bg-rose-600 text-xs font-bold text-white">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="proModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 items-center justify-center p-3">
+  <div class="bg-slate-900 text-white w-full max-w-[400px] rounded-2xl p-4 border border-slate-800 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between"><span class="text-xs font-bold uppercase tracking-wider text-amber-300">Interactive Margin Calculator Pro</span><button id="closeProBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">Done</button></div>
+    <div class="rounded-xl bg-slate-950 p-4 text-center space-y-1">
+      <div class="text-base font-extrabold text-amber-300">Unlock Pro Features</div>
+      <div class="text-xs text-slate-300">No ads · Unlimited saved SKUs · CSV export</div>
+      <div class="text-sm font-bold">$0.99 / month</div>
+    </div>
+    <button id="subscribeProBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Upgrade to PRO — $0.99/month</button>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="restorePurchasesBtn" type="button" class="py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">Restore Purchases</button>
+      <button id="sandboxToggleProBtn" type="button" class="py-2 rounded-xl bg-indigo-950 border border-indigo-700/60 text-xs font-semibold text-indigo-200">Preview Toggle Pro</button>
+    </div>
+  </div>
+</div>
+
+<div id="backupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-4 shadow-xl space-y-2.5">
+    <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-slate-900">Backup / Restore</h3><button id="closeBackupBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">Close</button></div>
+    <p class="text-xs text-slate-600 leading-relaxed">Copy this code and keep it somewhere safe (Notes, email). To restore, paste a saved code into the box and tap Restore.</p>
+    <textarea id="backupText" rows="6" class="w-full p-2 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-800"></textarea>
+    <p id="backupMsg" class="text-[11px] text-slate-700 font-medium min-h-[16px]"></p>
+    <div class="grid grid-cols-2 gap-2"><button id="backupCopyBtn" type="button" class="py-2 rounded-lg bg-slate-100 text-xs font-bold text-slate-800">Copy Code</button><button id="backupRestoreBtn" type="button" class="py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Restore</button></div>
+  </div>
+</div>
+
+<div id="presetModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-4 shadow-xl space-y-2.5">
+    <div class="flex items-center justify-between"><h3 id="presetModalTitle" class="text-sm font-extrabold text-slate-900">Edit Preset</h3><button id="pCancelBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">Cancel</button></div>
+    <label class="block text-[11px] font-bold uppercase text-slate-500">Description<input id="pName" type="text" maxlength="40" placeholder="e.g., 6 Pack Cans" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800 normal-case" /></label>
+    <div class="grid grid-cols-2 gap-2">
+      <label class="block text-[11px] font-bold uppercase text-slate-500">Full Cost ($)<input id="pCost" type="number" step="0.01" min="0" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
+      <label class="block text-[11px] font-bold uppercase text-slate-500">Deposit ($)<input id="pDeposit" type="number" step="0.01" min="0" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
+      <label class="block text-[11px] font-bold uppercase text-slate-500">Tax (%)<input id="pTax" type="number" step="0.1" min="0" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
+      <label class="block text-[11px] font-bold uppercase text-slate-500">Margin (%)<input id="pMargin" type="number" step="0.5" min="1" max="90" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
+    </div>
+    <p id="presetMsg" class="text-[11px] text-rose-600 min-h-[14px]"></p>
+    <div class="flex gap-2"><button id="pDeleteBtn" type="button" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button><button id="pSaveBtn" type="button" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save Preset</button></div>
+  </div>
+</div>
+
+<div id="infoModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-4 shadow-xl space-y-2.5">
+    <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-slate-900">Formulas &amp; Info</h3><button id="closeInfoBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">Close</button></div>
+    <p class="text-xs text-slate-600 leading-relaxed"><strong>Stripped Cost:</strong> (Full Cost − Deposit) ÷ (1 + Tax Rate)</p>
+    <p class="text-xs text-slate-600 leading-relaxed"><strong>Retail Price:</strong> Stripped Cost ÷ (1 − Gross Margin)</p>
+    <p class="text-xs text-slate-600 leading-relaxed"><strong>Markup:</strong> (Retail Price − Stripped Cost) ÷ Stripped Cost</p>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY="imc_saved_skus_v1",PRO_KEY="imc_is_pro_v1",FREE_SKU_LIMIT=3;
+const mem={};let storageOk=true;
+function load(k,d){try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){storageOk=false}}
+let skus=load(STORAGE_KEY,[]);if(!Array.isArray(skus))skus=[];
+let isPro=load(PRO_KEY,true)!==false;
+let pendingDeleteId=null;
+const $=id=>document.getElementById(id);
+const fullCostInput=$("fullCostInput"),depositInput=$("depositInput"),taxRateInput=$("taxRateInput"),marginSlider=$("marginSlider"),skuNameInput=$("skuNameInput"),statusFeedback=$("statusFeedback");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show=id=>{const m=$(id);m.classList.remove("hidden");m.classList.add("flex")};
+const hide=id=>{const m=$(id);m.classList.add("hidden");m.classList.remove("flex")};
+function setFeedback(msg,err=false){statusFeedback.textContent=msg;{const cf=$("csvFeedback");if(cf)cf.textContent=/CSV/.test(msg)?msg:""}statusFeedback.className="text-[11px] font-medium min-h-[16px] "+(err?"text-rose-600":"text-emerald-700")}
+function syncProUi(){
+  document.body.classList.toggle("is-pro",isPro);
+  $("ad-banner-slot").classList.toggle("hidden",isPro);
+  $("proBadgeText").textContent=isPro?"PRO ACTIVE":"Go Pro";
+  $("tierIndicator").textContent=isPro?"Pro ($0.99/mo)":"Free Tier";
+  $("csvProTag").textContent=isPro?"":"(Pro)";
+  save(PRO_KEY,isPro);renderPresets();
+}
+function calculate(){
+  const fullCost=Math.max(0,parseFloat(fullCostInput.value)||0);
+  const deposit=Math.max(0,parseFloat(depositInput.value)||0);
+  const taxPct=Math.max(0,parseFloat(taxRateInput.value)||0);
+  const marginPct=Math.min(90,Math.max(1,parseFloat(marginSlider.value)||32));
+  const divisor=1+taxPct/100;
+  const strippedCost=Math.max(0,(fullCost-deposit)/divisor);
+  const retailPrice=strippedCost/(1-marginPct/100);
+  const grossProfit=retailPrice-strippedCost;
+  const markupPct=strippedCost>0?(grossProfit/strippedCost)*100:0;
+  $("taxDivisorLabel").textContent="÷ "+divisor.toFixed(2);
+  $("strippedCostDisplay").textContent="$"+strippedCost.toFixed(2);
+  $("marginBadge").textContent=marginPct.toFixed(1)+"%";
+  $("retailPriceDisplay").textContent="$"+retailPrice.toFixed(2);
+  $("grossProfitDisplay").textContent="$"+grossProfit.toFixed(2);
+  $("markupDisplay").textContent=markupPct.toFixed(1)+"%";
+  const cs=Math.min(100,Math.max(0,100-marginPct));
+  $("costBar").style.width=cs+"%";$("profitBar").style.width=(100-cs)+"%";
+  return {fullCost,deposit,taxPct,marginPct,strippedCost,retailPrice,grossProfit,markupPct};
+}
+function updateSkuBadge(){$("skuCountBadge").textContent=String(skus.length)}
+function renderSkus(filter=""){
+  const c=$("skuListContainer"),q=filter.trim().toLowerCase();
+  const list=skus.filter(s=>String(s.name).toLowerCase().includes(q));
+  if(!list.length){c.innerHTML='<div class="text-xs text-slate-400 text-center py-6">No saved SKUs yet.</div>';return}
+  c.innerHTML=list.map(i=>`<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2"><button type="button" data-load-id="${esc(i.id)}" class="text-left flex-1 min-w-0"><div class="text-xs font-bold text-slate-900 truncate">${esc(i.name)}</div><div class="text-[11px] text-slate-500">Stripped $${Number(i.strippedCost).toFixed(2)} → Retail $${Number(i.retailPrice).toFixed(2)} (${esc(i.marginPct)}%)</div></button><button type="button" data-delete-id="${esc(i.id)}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button></div>`).join("");
+  c.querySelectorAll("[data-load-id]").forEach(b=>b.addEventListener("click",()=>{
+    const f=skus.find(x=>x.id===b.dataset.loadId);if(!f)return;
+    fullCostInput.value=f.fullCost;depositInput.value=f.deposit;taxRateInput.value=f.taxPct;marginSlider.value=f.marginPct;
+    calculate();hide("skusModal");
+  }));
+  c.querySelectorAll("[data-delete-id]").forEach(b=>b.addEventListener("click",()=>{
+    const t=skus.find(x=>x.id===b.dataset.deleteId);if(!t)return;
+    pendingDeleteId=t.id;
+    $("deleteConfirmText").textContent='Are you sure you want to delete "'+t.name+'"?';
+    show("deleteConfirmModal");
+  }));
+}
+$("confirmDeleteNoBtn").addEventListener("click",()=>{pendingDeleteId=null;hide("deleteConfirmModal")});
+$("confirmDeleteYesBtn").addEventListener("click",()=>{
+  if(!pendingDeleteId)return;
+  skus=skus.filter(x=>x.id!==pendingDeleteId);save(STORAGE_KEY,skus);pendingDeleteId=null;
+  updateSkuBadge();renderSkus($("skuSearchInput").value);hide("deleteConfirmModal");setFeedback("SKU deleted.");
+});
+$("saveSkuBtn").addEventListener("click",()=>{
+  if(!isPro&&skus.length>=FREE_SKU_LIMIT){show("proModal");return}
+  const m=calculate();
+  const name=skuNameInput.value.trim()||"SKU #"+(skus.length+1);
+  skus.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),name,fullCost:m.fullCost,deposit:m.deposit,taxPct:m.taxPct,marginPct:m.marginPct,strippedCost:m.strippedCost,retailPrice:m.retailPrice});
+  save(STORAGE_KEY,skus);skuNameInput.value="";updateSkuBadge();setFeedback('Saved "'+name+'".');
+});
+async function copyText(t,ok){
+  try{await navigator.clipboard.writeText(t);setFeedback(ok);return}catch(e){}
+  try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();const done=document.execCommand("copy");document.body.removeChild(ta);if(done){setFeedback(ok);return}}catch(e){}
+  setFeedback("Unable to copy here.",true)
+}
+$("copySummaryBtn").addEventListener("click",()=>{
+  const m=calculate();
+  copyText(`Full Cost: $${m.fullCost.toFixed(2)} | Deposit: $${m.deposit.toFixed(2)} | Tax: ${m.taxPct}% | Stripped: $${m.strippedCost.toFixed(2)} | Margin: ${m.marginPct.toFixed(1)}% | Retail: $${m.retailPrice.toFixed(2)}`,"Summary copied to clipboard.");
+});
+$("exportCsvBtn").addEventListener("click",()=>{
+  if(!isPro){show("proModal");return}
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[["Name","Full Cost","Deposit","Tax %","Stripped Cost","Margin %","Retail Price"],...skus.map(s=>[q(s.name),s.fullCost,s.deposit,s.taxPct,Number(s.strippedCost).toFixed(2),s.marginPct,Number(s.retailPrice).toFixed(2)])];
+  copyText(rows.map(r=>r.join(",")).join("\n"),"CSV copied to clipboard.");
+});
+const PRESETS_KEY="imc_presets_v1";
+let presets=load(PRESETS_KEY,null);
+if(!Array.isArray(presets))presets=[{id:"p-4cans",name:"4 Cans",cost:13.02,deposit:0.4,tax:5,margin:32},{id:"p-bottle",name:"Bottle",cost:12.99,deposit:0.1,tax:5,margin:32},{id:"p-standard",name:"Standard",cost:9.99,deposit:0.1,tax:5,margin:29}];
+let presetEditMode=false,editingPresetId=null,confirmPresetDelete=false;
+function applyPreset(p){fullCostInput.value=p.cost;depositInput.value=p.deposit;taxRateInput.value=p.tax;marginSlider.value=p.margin;calculate()}
+function renderPresets(){
+  const g=$("presetGrid"),editing=presetEditMode&&isPro;
+  $("editPresetsLabel").textContent=editing?"Done":"Edit";
+  $("presetProTag").textContent=isPro?"":"(Pro)";
+  $("presetHint").textContent=editing?"Tap one to edit":"Tap to load";
+  if(!presets.length){g.innerHTML='<div class="col-span-3 text-[11px] text-slate-400 text-center py-2">No presets yet. Tap + Add.</div>';return}
+  g.innerHTML=presets.map(p=>`<button type="button" data-pid="${esc(p.id)}" class="text-left px-2 py-2 rounded-lg border ${editing?"border-indigo-500 bg-indigo-50/50":"border-slate-200"}"><div class="text-[11px] font-bold text-slate-800 truncate">${esc(p.name)}</div><div class="text-[10px] text-slate-500 truncate">$${Number(p.cost).toFixed(2)} · $${Number(p.deposit).toFixed(2)} · ${esc(p.margin)}%</div></button>`).join("");
+  g.querySelectorAll("[data-pid]").forEach(b=>b.addEventListener("click",()=>{
+    const p=presets.find(x=>x.id===b.dataset.pid);if(!p)return;
+    if(presetEditMode&&isPro)openPresetEditor(p.id);else applyPreset(p);
+  }));
+}
+function openPresetEditor(id){
+  editingPresetId=id;confirmPresetDelete=false;
+  const p=id?presets.find(x=>x.id===id):null;
+  $("presetModalTitle").textContent=p?"Edit Preset":"New Preset";
+  $("pName").value=p?p.name:"";
+  $("pCost").value=p?p.cost:fullCostInput.value;
+  $("pDeposit").value=p?p.deposit:depositInput.value;
+  $("pTax").value=p?p.tax:taxRateInput.value;
+  $("pMargin").value=p?p.margin:marginSlider.value;
+  $("pDeleteBtn").classList.toggle("hidden",!p);
+  $("pDeleteBtn").textContent="Delete";
+  $("presetMsg").textContent="";
+  show("presetModal");
+}
+$("editPresetsBtn").addEventListener("click",()=>{if(!isPro){show("proModal");return}presetEditMode=!presetEditMode;renderPresets()});
+$("addPresetBtn").addEventListener("click",()=>{if(!isPro){show("proModal");return}openPresetEditor(null)});
+$("pCancelBtn").addEventListener("click",()=>hide("presetModal"));
+$("pSaveBtn").addEventListener("click",()=>{
+  const name=$("pName").value.trim();
+  if(!name){$("presetMsg").textContent="Enter a description.";return}
+  const cost=Math.max(0,parseFloat($("pCost").value)||0),deposit=Math.max(0,parseFloat($("pDeposit").value)||0),tax=Math.max(0,parseFloat($("pTax").value)||0),margin=Math.min(90,Math.max(1,parseFloat($("pMargin").value)||32));
+  if(editingPresetId)presets=presets.map(p=>p.id===editingPresetId?{...p,name,cost,deposit,tax,margin}:p);
+  else presets.push({id:"p-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),name,cost,deposit,tax,margin});
+  save(PRESETS_KEY,presets);hide("presetModal");renderPresets();setFeedback('Preset "'+name+'" saved.');
+});
+$("pDeleteBtn").addEventListener("click",()=>{
+  if(!confirmPresetDelete){confirmPresetDelete=true;$("pDeleteBtn").textContent="Tap again to confirm";return}
+  presets=presets.filter(p=>p.id!==editingPresetId);save(PRESETS_KEY,presets);hide("presetModal");renderPresets();setFeedback("Preset deleted.");
+});
+document.querySelectorAll("[data-deposit]").forEach(chip=>chip.addEventListener("click",()=>{
+  depositInput.value=chip.dataset.deposit;
+  document.querySelectorAll("[data-deposit]").forEach(c=>{c.className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700"});
+  chip.className="px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white";
+  calculate();
+}));
+$("openProBtn").addEventListener("click",()=>show("proModal"));
+$("bannerUpgradeBtn").addEventListener("click",()=>show("proModal"));
+$("closeProBtn").addEventListener("click",()=>hide("proModal"));
+$("sandboxToggleProBtn").addEventListener("click",()=>{isPro=!isPro;syncProUi();setFeedback(isPro?"Sandbox Pro enabled.":"Sandbox Free tier enabled.")});
+$("subscribeProBtn").addEventListener("click",()=>setFeedback("Connect StoreKit / RevenueCat ($0.99/mo) in native Capacitor build."));
+$("restorePurchasesBtn").addEventListener("click",()=>setFeedback("Checking previous purchases via StoreKit / RevenueCat..."));
+$("openSkusBtn").addEventListener("click",()=>{renderSkus($("skuSearchInput").value);show("skusModal")});
+$("closeSkusBtn").addEventListener("click",()=>hide("skusModal"));
+$("skuSearchInput").addEventListener("input",e=>renderSkus(e.target.value));
+$("openInfoBtn").addEventListener("click",()=>show("infoModal"));
+$("closeInfoBtn").addEventListener("click",()=>hide("infoModal"));
+$("clearAllBtn").addEventListener("click",()=>{fullCostInput.value="0.00";depositInput.value="0.00";calculate();setFeedback("Cleared cost and deposit.")});
+[fullCostInput,depositInput,taxRateInput,marginSlider].forEach(el=>el.addEventListener("input",calculate));
+function buildBackup(){return JSON.stringify({v:1,presets,skus})}
+$("backupBtn").addEventListener("click",()=>{$("backupText").value=buildBackup();$("backupMsg").textContent="";show("backupModal")});
+$("closeBackupBtn").addEventListener("click",()=>hide("backupModal"));
+$("backupCopyBtn").addEventListener("click",async()=>{
+  const t=$("backupText");t.value=buildBackup();t.focus();t.select();
+  let ok=false;
+  try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(e2){}}
+  $("backupMsg").textContent=ok?"Code copied. Save it somewhere safe.":"Press and hold the text, then choose Copy.";
+});
+$("backupRestoreBtn").addEventListener("click",()=>{
+  try{
+    const d=JSON.parse($("backupText").value.trim());
+    if(!d||!Array.isArray(d.presets)||!Array.isArray(d.skus))throw 0;
+    presets=d.presets.filter(p=>p&&typeof p.name==="string").map(p=>({id:String(p.id||"p-"+Math.random().toString(36).slice(2,8)),name:p.name.slice(0,40),cost:Number(p.cost)||0,deposit:Number(p.deposit)||0,tax:Number(p.tax)||0,margin:Math.min(90,Math.max(1,Number(p.margin)||32))}));
+    skus=d.skus.filter(x=>x&&typeof x.name==="string").map(x=>({id:String(x.id||Date.now()+"-"+Math.random().toString(36).slice(2,6)),name:x.name,fullCost:Number(x.fullCost)||0,deposit:Number(x.deposit)||0,taxPct:Number(x.taxPct)||0,marginPct:Number(x.marginPct)||32,strippedCost:Number(x.strippedCost)||0,retailPrice:Number(x.retailPrice)||0}));
+    save(PRESETS_KEY,presets);save(STORAGE_KEY,skus);renderPresets();updateSkuBadge();
+    $("backupMsg").textContent="Restored "+presets.length+" presets and "+skus.length+" SKUs.";
+  }catch(e){$("backupMsg").textContent="That code isn't valid. Paste the full code and try again."}
+});
+syncProUi();updateSkuBadge();calculate();
+if(!storageOk)setFeedback("Saving is blocked here. Use Backup / Restore at the bottom to keep your presets.",true);
+</script>
+</body>
+</html>
