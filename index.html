@@ -147,7 +147,7 @@ input[type=number]{-moz-appearance:textfield}
       <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Beverage Industry</span>
     </div>
     <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Margin</h1>
-    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Enter cost and retail. See what you really make.</p>
+    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
   </header>
   <main class="flex-1 px-3 py-3 space-y-3">
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
@@ -192,8 +192,8 @@ input[type=number]{-moz-appearance:textfield}
     <div class="flex items-center justify-between gap-2">
       <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Beverage Industry</span>
     </div>
-    <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Max Cost</h1>
-    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Enter retail and margin. See the most you can pay.</p>
+    <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Cost</h1>
+    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
   </header>
   <main class="flex-1 px-3 py-3 space-y-3">
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
@@ -240,7 +240,7 @@ input[type=number]{-moz-appearance:textfield}
       <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Beverage Industry</span>
     </div>
     <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Calculator</h1>
-    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Quick math, right where you need it.</p>
+    <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
   </header>
   <main class="flex-1 px-3 py-3 space-y-2.5">
     <section class="rounded-xl px-3 pt-2 pb-2 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 border border-indigo-900/50">
@@ -779,7 +779,7 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
   $("ctCopyBtn").addEventListener("click",()=>{
     const r=calcCost();
     if(!r.ok){flash("ctFeedback","Enter a retail price and a target margin first.");return}
-    copy(`Retail: ${money(r.retail)} | Target Margin: ${r.m}% | Deposit: ${money(r.dep)} | Tax: ${r.tax}% | Max Stripped Cost: ${money(r.stripped)} | Max Full Cost: ${money(r.full)}`,"ctFeedback");
+    copy(`Retail: ${money(r.retail)} | Target Margin: ${r.m}% | Deposit: ${money(r.dep)} | Tax: ${r.tax}% | Stripped Cost: ${money(r.stripped)} | Full Cost: ${money(r.full)}`,"ctFeedback");
   });
   $("ctSendBtn").addEventListener("click",()=>{
     const r=calcCost();
