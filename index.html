@@ -63,11 +63,7 @@ input[type=number]{-moz-appearance:textfield}
   <main class="flex-1 px-3 py-3 space-y-3">
     <section aria-label="Quick Presets" class="bg-white rounded-xl p-2.5 border border-slate-200">
       <div class="flex items-center justify-between mb-1.5"><span class="text-[10px] font-bold tracking-wider uppercase text-slate-400">Presets</span><span class="flex items-center gap-1.5"><span id="presetHint" class="text-[10px] text-slate-400">Tap to load</span><button id="editPresetsBtn" type="button" class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700"><span id="editPresetsLabel">Edit</span></button><button id="addPresetBtn" type="button" class="px-2 py-0.5 rounded-md bg-indigo-600 text-[10px] font-bold text-white">+ Add</button></span></div>
-      <div id="presetGrid" class="grid grid-cols-3 gap-1.5">
-        <button type="button" data-preset="4cans" class="text-left px-2 py-2 rounded-lg border border-slate-200"><div class="text-[11px] font-bold text-slate-800 truncate">4 Cans</div><div class="text-[10px] text-slate-500 truncate">$13.02 · $0.40 · 32%</div></button>
-        <button type="button" data-preset="bottle" class="text-left px-2 py-2 rounded-lg border border-slate-200"><div class="text-[11px] font-bold text-slate-800 truncate">Bottle</div><div class="text-[10px] text-slate-500 truncate">$12.99 · $0.10 · 32%</div></button>
-        <button type="button" data-preset="standard" class="text-left px-2 py-2 rounded-lg border border-slate-200"><div class="text-[11px] font-bold text-slate-800 truncate">Standard</div><div class="text-[10px] text-slate-500 truncate">$9.99 · $0.10 · 29%</div></button>
-      </div>
+      <div id="presetGrid" class="grid grid-cols-3 gap-1.5"></div>
     </section>
 
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
@@ -108,12 +104,13 @@ input[type=number]{-moz-appearance:textfield}
             <div id="strippedCostDisplay" class="text-sm font-extrabold text-indigo-700">$1.50</div>
           </div>
         </div>
+        <p id="costWarn" class="mt-1.5 text-[11px] font-medium text-amber-700 hidden"></p>
       </div>
     </section>
 
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
       <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Target Gross Margin</span><span id="marginBadge" class="text-xs font-extrabold text-indigo-600">32.0%</span></div>
-      <input id="marginSlider" type="range" min="5" max="75" step="0.5" value="32" class="w-full accent-indigo-600 h-2 bg-slate-200 rounded-lg cursor-pointer" />
+      <input id="marginSlider" type="range" min="1" max="90" step="0.1" value="32" class="w-full accent-indigo-600 h-2 bg-slate-200 rounded-lg cursor-pointer" />
       <div class="grid grid-cols-3 gap-2 pt-1">
         <div class="p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-100"><div class="text-[10px] font-semibold text-indigo-700 uppercase">Retail Price</div><div id="retailPriceDisplay" class="text-base font-extrabold text-slate-900 mt-0.5">$2.21</div></div>
         <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100"><div class="text-[10px] font-semibold text-emerald-700 uppercase">Gross Profit</div><div id="grossProfitDisplay" class="text-base font-extrabold text-emerald-700 mt-0.5">$0.71</div></div>
@@ -225,7 +222,7 @@ input[type=number]{-moz-appearance:textfield}
       </div>
       <div>
         <label for="ctMargin" class="block text-[11px] font-bold tracking-wide uppercase text-slate-500 mb-1">Target gross margin</label>
-        <div class="relative"><input id="ctMargin" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0.00" class="w-full pl-3 pr-7 py-2.5 rounded-lg border border-slate-300 outline-none text-base font-bold text-slate-900 bg-white" /><span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">%</span></div>
+        <div class="relative"><input id="ctMargin" type="number" step="0.5" min="0" max="90" inputmode="decimal" placeholder="0.00" class="w-full pl-3 pr-7 py-2.5 rounded-lg border border-slate-300 outline-none text-base font-bold text-slate-900 bg-white" /><span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">%</span></div>
       </div>
       <div class="grid grid-cols-2 gap-2">
       <div>
@@ -256,7 +253,7 @@ input[type=number]{-moz-appearance:textfield}
     </section>
   </main>
   </div>
-  <div id="calcView">
+  <div id="calcView" class="flex-1">
   <header class="tabhead bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white px-4 pt-3.5 pb-4 border-b border-indigo-900/50">
     <div class="flex items-center justify-between gap-2">
       <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Beverage Industry</span>
@@ -382,7 +379,7 @@ input[type=number]{-moz-appearance:textfield}
       <label class="block text-[11px] font-bold uppercase text-slate-500">Full Cost (<span class="cur-sym">$</span>)<input id="pCost" type="number" step="0.01" min="0" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
       <label class="block text-[11px] font-bold uppercase text-slate-500">Deposit (<span class="cur-sym">$</span>)<input id="pDeposit" type="number" step="0.01" min="0" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
       <label class="block text-[11px] font-bold uppercase text-slate-500">Tax (%)<input id="pTax" type="number" step="0.1" min="0" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
-      <label class="block text-[11px] font-bold uppercase text-slate-500">Margin (%)<input id="pMargin" type="number" step="0.5" min="1" max="90" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
+      <label class="block text-[11px] font-bold uppercase text-slate-500">Margin (%)<input id="pMargin" type="number" step="0.1" min="1" max="90" inputmode="decimal" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" /></label>
     </div>
     <p id="presetMsg" class="text-[11px] text-rose-600 min-h-[14px]"></p>
     <div class="flex gap-2"><button id="pDeleteBtn" type="button" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button><button id="pSaveBtn" type="button" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save Preset</button></div>
@@ -454,7 +451,11 @@ function calculate(){
   const retailPrice=strippedCost/(1-marginPct/100);
   const grossProfit=retailPrice-strippedCost;
   const markupPct=strippedCost>0?(grossProfit/strippedCost)*100:0;
-  $("taxDivisorLabel").textContent="÷ "+divisor.toFixed(2);
+  $("taxDivisorLabel").textContent="÷ "+(+divisor.toFixed(4));
+  const cw=$("costWarn"),warn=fullCost>0&&deposit>fullCost;
+  cw.textContent=warn?"Deposit is higher than the full cost, so stripped cost is shown as "+fmt(0)+". Check your figures.":"";
+  cw.classList.toggle("hidden",!warn);
+  syncDepositChips();
   $("strippedCostDisplay").textContent=fmt(strippedCost);
   $("marginBadge").textContent=marginPct.toFixed(1)+"%";
   $("retailPriceDisplay").textContent=fmt(retailPrice);
@@ -463,6 +464,13 @@ function calculate(){
   const cs=Math.min(100,Math.max(0,100-marginPct));
   $("costBar").style.width=cs+"%";$("profitBar").style.width=(100-cs)+"%";
   return {fullCost,deposit,taxPct,marginPct,strippedCost,retailPrice,grossProfit,markupPct};
+}
+function syncDepositChips(){
+  const d=parseFloat(depositInput.value);
+  document.querySelectorAll("[data-deposit]").forEach(c=>{
+    const on=isFinite(d)&&Math.abs(d-parseFloat(c.dataset.deposit))<0.0001;
+    c.className="px-2 py-1 rounded-md text-[11px] "+(on?"font-bold bg-indigo-600 text-white":"font-semibold bg-slate-100 text-slate-700");
+  });
 }
 function updateSkuBadge(){$("skuCountBadge").textContent=String(skus.length)}
 function renderSkus(filter=""){
@@ -494,24 +502,28 @@ $("saveSkuBtn").addEventListener("click",()=>{
   skus.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),name,fullCost:m.fullCost,deposit:m.deposit,taxPct:m.taxPct,marginPct:m.marginPct,strippedCost:m.strippedCost,retailPrice:m.retailPrice});
   save(STORAGE_KEY,skus);skuNameInput.value="";updateSkuBadge();setFeedback('Saved "'+name+'".');
 });
+async function writeClipboard(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";ta.style.fontSize="16px";document.body.appendChild(ta);ta.select();const done=document.execCommand("copy");document.body.removeChild(ta);return !!done}catch(e){}
+  return false;
+}
 async function copyText(t,ok){
-  try{await navigator.clipboard.writeText(t);setFeedback(ok);return}catch(e){}
-  try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();const done=document.execCommand("copy");document.body.removeChild(ta);if(done){setFeedback(ok);return}}catch(e){}
-  setFeedback("Unable to copy here.",true)
+  if(await writeClipboard(t))setFeedback(ok);else setFeedback("Unable to copy here.",true);
 }
 $("copySummaryBtn").addEventListener("click",()=>{
   const m=calculate();
   copyText(`Full Cost: ${fmt(m.fullCost)} | Deposit: ${fmt(m.deposit)} | Tax: ${m.taxPct}% | Stripped: ${fmt(m.strippedCost)} | Margin: ${m.marginPct.toFixed(1)}% | Retail: ${fmt(m.retailPrice)}`,"Summary copied to clipboard.");
 });
 $("exportCsvBtn").addEventListener("click",()=>{
-  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const q=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
   const rows=[["Name",`Full Cost (${CUR})`,`Deposit (${CUR})`,"Tax %",`Stripped Cost (${CUR})`,"Margin %",`Retail Price (${CUR})`],...skus.map(s=>[q(s.name),s.fullCost,s.deposit,s.taxPct,Number(s.strippedCost).toFixed(2),s.marginPct,Number(s.retailPrice).toFixed(2)])];
   try{
-    const csv=rows.map(r=>r.join(",")).join("\n");
+    const csv="\uFEFF"+rows.map(r=>r.join(",")).join("\r\n");
     const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
     const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=url;a.download="margin-skus.csv";a.click();
-    URL.revokeObjectURL(url);setFeedback("CSV exported.");
+    const a=document.createElement("a");a.href=url;a.download="margin-skus.csv";a.style.display="none";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);setFeedback("CSV exported.");
   }catch(e){copyText(rows.map(r=>r.join(",")).join("\n"),"CSV copied to clipboard.")}
 });
 const PRESETS_KEY="imc_presets_v1";
@@ -561,8 +573,6 @@ $("pDeleteBtn").addEventListener("click",()=>{
 });
 document.querySelectorAll("[data-deposit]").forEach(chip=>chip.addEventListener("click",()=>{
   depositInput.value=chip.dataset.deposit;
-  document.querySelectorAll("[data-deposit]").forEach(c=>{c.className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700"});
-  chip.className="px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white";
   calculate();
 }));
 $("openSkusBtn").addEventListener("click",()=>{renderSkus($("skuSearchInput").value);show("skusModal")});
@@ -597,12 +607,21 @@ $("backupRestoreBtn").addEventListener("click",()=>{
   const native=!!(window.ReactNativeWebView||window.Capacitor||navigator.standalone);
   if(native&&inset<20)document.body.style.paddingTop="54px";
 }catch(e){}})();
+/* Modals: tap the dark background or press Escape to close (top-most first) */
+const MODAL_ORDER=["deleteConfirmModal","presetModal","backupModal","infoModal","skusModal"];
+function closeModal(id){if(id==="deleteConfirmModal")pendingDeleteId=null;hide(id)}
+MODAL_ORDER.forEach(id=>$(id).addEventListener("click",e=>{if(e.target===e.currentTarget)closeModal(id)}));
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const open=MODAL_ORDER.find(id=>!$(id).classList.contains("hidden"));
+  if(open)closeModal(open);
+});
 renderPresets();updateSkuBadge();calculate();
 function buildCurrencySelect(){
   const sel=document.getElementById("curSel");if(!sel)return;
   const all=allCurrencies();
   const opt=c=>{const n=curName(c);return `<option value="${c}">${c}${n&&n!==c?" — "+esc(n):""}</option>`};
-  const common=COMMON_CUR.filter(c=>all.indexOf(c)>=0||COMMON_CUR.indexOf(c)>=0);
+  const common=COMMON_CUR.slice();
   const rest=all.filter(c=>common.indexOf(c)<0).sort();
   sel.innerHTML=`<optgroup label="Common">${common.map(opt).join("")}</optgroup><optgroup label="All currencies">${rest.map(opt).join("")}</optgroup>`;
   if(all.indexOf(CUR)<0&&common.indexOf(CUR)<0)sel.insertAdjacentHTML("afterbegin",opt(CUR));
@@ -700,9 +719,12 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
 /* ---------- Basic calculator (iPhone style) + tabs ---------- */
 (function(){
   const D=$("calcDisplay"),ACB=$("ckAC");
-  let cur="0",prev=null,op=null,fresh=true,lastOp=null,lastB=null,justEq=false,err=false;
+  /* terms holds the expression so far: [number, op, number, op, ...], always ending with an op when not empty.
+     × and ÷ are worked out before + and − (like the iPhone calculator: 2 + 3 × 4 = 14). */
+  let cur="0",terms=[],fresh=true,typed=false,lastOp=null,lastB=null,justEq=false,err=false;
   const digits=s=>s.replace(/[^0-9]/g,"").length;
   const val=()=>parseFloat(cur);
+  const pendingOp=()=>terms.length&&typeof terms[terms.length-1]==="string"?terms[terms.length-1]:null;
   function fmtNum(n){
     if(!isFinite(n))return null;
     const t=parseFloat(n.toPrecision(9));
@@ -710,6 +732,12 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
     return String(t);
   }
   function apply(a,o,b){switch(o){case"+":return a+b;case"-":return a-b;case"*":return a*b;case"/":return b===0?NaN:a/b}return b}
+  function evalTerms(t){ /* t = [n, op, n, ..., n] */
+    const s=[t[0]];
+    for(let i=1;i<t.length;i+=2){const o=t[i],n=t[i+1];if(o==="*"||o==="/")s[s.length-1]=apply(s[s.length-1],o,n);else s.push(o,n)}
+    let r=s[0];for(let i=1;i<s.length;i+=2)r=apply(r,s[i],s[i+1]);
+    return r;
+  }
   function setResult(n){const s=fmtNum(n);if(s===null){cur="Error";err=true}else cur=s}
   function render(){
     let txt=cur;
@@ -720,7 +748,8 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
     D.textContent=txt;
     const L=txt.length;D.style.fontSize=(L<=6?78:L<=8?66:L<=10?54:L<=12?44:36)+"px";
     ACB.textContent=(!err&&!fresh&&cur!=="0")?"C":"AC";
-    document.querySelectorAll(".ck.op[data-op]").forEach(b=>b.classList.toggle("on",!!op&&fresh&&b.dataset.op===op));
+    const lit=!typed?pendingOp():null;
+    document.querySelectorAll(".ck.op[data-op]").forEach(b=>b.classList.toggle("on",!!lit&&b.dataset.op===lit));
   }
   function press(k){
     if(err&&k!=="ac")return;
@@ -729,29 +758,40 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
       else if(cur==="0")cur=k;
       else if(cur==="-0")cur="-"+k;
       else if(digits(cur)<9)cur+=k;
-      justEq=false;
+      typed=true;justEq=false;
     }else if(k==="."){
       if(fresh){cur="0.";fresh=false}
       else if(cur.indexOf(".")<0&&digits(cur)<9)cur+=".";
-      justEq=false;
+      typed=true;justEq=false;
     }else if(k==="ac"){
-      if(ACB.textContent==="C"){cur="0";fresh=true}
-      else{cur="0";prev=null;op=null;fresh=true;lastOp=null;lastB=null;err=false;justEq=false}
+      if(ACB.textContent==="C"){cur="0";fresh=true;typed=false}
+      else{cur="0";terms=[];fresh=true;typed=false;lastOp=null;lastB=null;err=false;justEq=false}
     }else if(k==="neg"){
       if(fresh&&justEq){cur=cur[0]==="-"?cur.slice(1):"-"+cur}
       else if(fresh){cur="-0";fresh=false}
       else cur=cur[0]==="-"?cur.slice(1):"-"+cur;
+      typed=true;
     }else if(k==="pct"){
-      let v=val();
-      if(op&&(op==="+"||op==="-")&&prev!==null)v=prev*v/100;else v=v/100;
-      setResult(v);fresh=true;
+      let v=val();const po=pendingOp();
+      if((po==="+"||po==="-")&&terms.length>=2)v=evalTerms(terms.slice(0,-1))*v/100;else v=v/100;
+      setResult(v);fresh=true;typed=true;
     }else if(k==="eq"){
-      if(op){const b=val();lastOp=op;lastB=b;setResult(apply(prev,op,b));op=null;prev=null;fresh=true;justEq=true}
-      else if(lastOp){setResult(apply(val(),lastOp,lastB));fresh=true;justEq=true}
+      if(terms.length){
+        const b=val();terms.push(b);lastOp=terms[terms.length-2];lastB=b;
+        setResult(evalTerms(terms));terms=[];fresh=true;typed=false;justEq=true;
+      }else if(lastOp){setResult(apply(val(),lastOp,lastB));fresh=true;typed=false;justEq=true}
     }else{ /* + - * / */
-      justEq=false;
-      if(op&&!fresh){setResult(apply(prev,op,val()));if(err){render();return}}
-      prev=val();op=k;fresh=true;lastOp=null;
+      justEq=false;lastOp=null;
+      if(!typed&&pendingOp())terms.pop();   /* changing the operator */
+      else terms.push(val());
+      let shown;
+      if(k==="+"||k==="-"){shown=evalTerms(terms);terms=[shown]}
+      else{ /* only finish the trailing × ÷ run */
+        let i=terms.length-1;while(i>=2&&(terms[i-1]==="*"||terms[i-1]==="/"))i-=2;
+        shown=evalTerms(terms.slice(i));terms=terms.slice(0,i).concat([shown]);
+      }
+      setResult(shown);if(err){terms=[];render();return}
+      terms.push(k);fresh=true;typed=false;
     }
     render();
   }
@@ -769,7 +809,7 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
   function msg(t){const m=$("calcMsg");m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>{m.textContent=""},2200)}
   async function copyResult(){
     if(err)return;
-    try{await navigator.clipboard.writeText(String(val()));msg("Copied")}catch(e){msg("Couldn't copy")}
+    msg((await writeClipboard(String(val())))?"Copied":"Couldn't copy");
   }
   $("calcCopyBtn").addEventListener("click",copyResult);
   D.addEventListener("click",()=>{if(!swiped)copyResult()});
@@ -794,7 +834,7 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
   const has=id=>$(id).value.trim()!==""&&isFinite(parseFloat($(id).value));
   const money=n=>fmt(isFinite(n)?n:0);
   function flash(id,t){const el=$(id);el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>{el.textContent=""},2500)}
-  async function copy(text,id){try{await navigator.clipboard.writeText(text);flash(id,"Summary copied to clipboard.")}catch(e){flash(id,"Unable to copy here.")}}
+  async function copy(text,id){flash(id,(await writeClipboard(text))?"Summary copied to clipboard.":"Unable to copy here.")}
 
   // ---- Margin tab: cost + retail price -> margin
   function calcMargin(){
@@ -805,14 +845,14 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
     const margin=ok?profit/retail*100:null;
     const markup=ok&&stripped>0?profit/stripped*100:null;
     $("mgStripped").textContent=money(stripped);
-    $("mgProfit").textContent=ok?money(profit):"$0.00";
+    $("mgProfit").textContent=money(ok?profit:0);
     $("mgMargin").textContent=margin===null?"—":margin.toFixed(1)+"%";
     $("mgMarginBadge").textContent=margin===null?"—":margin.toFixed(1)+"%";
     $("mgMarkup").textContent=markup===null?"—":markup.toFixed(1)+"%";
     $("mgMargin").parentElement.classList.toggle("text-rose-700",margin!==null&&margin<0);
     const m=margin===null?0:Math.min(100,Math.max(0,margin));
     $("mgBarProfit").style.width=m+"%";$("mgBarCost").style.width=(100-m)+"%";
-    $("mgNote").textContent=!ok?"Enter a full cost and a retail price.":(margin<0?"You would lose money at this price.":"");
+    $("mgNote").textContent=!ok?"Enter a full cost and a retail price.":(dep>full?"Deposit is higher than the full cost. Check your figures.":(margin<0?"You would lose money at this price.":""));
     // promotional price
     const promo=num("mgPromo");
     const pOk=promo>0&&has("mgPromo")&&has("mgFull");
@@ -824,7 +864,7 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
     const chg=pOk&&ok?pMargin-margin:null;
     const pct=v=>v===null?"—":v.toFixed(1)+"%";
     $("mgPMargin").textContent=pct(pMargin);$("mgPMarginBadge").textContent=pct(pMargin);
-    $("mgPProfit").textContent=pOk?money(pProfit):"$0.00";
+    $("mgPProfit").textContent=money(pOk?pProfit:0);
     $("mgPMarkup").textContent=pct(pMarkup);
     $("mgPMargin").parentElement.classList.toggle("text-rose-700",pMargin!==null&&pMargin<0);
     $("mgPDiscount").textContent=disc===null?"—":(disc<0?"−"+money(-disc)+" (above regular)":money(disc)+" ("+discPct.toFixed(1)+"% off)");
@@ -837,13 +877,13 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
   }
   // ---- Cost tab: retail + target margin -> most you can pay
   function calcCost(){
-    const retail=num("ctRetail"),m=Math.min(99,num("ctMargin")),dep=num("ctDep"),tax=num("ctTax");
+    const mIn=num("ctMargin"),retail=num("ctRetail"),m=Math.min(90,mIn),dep=num("ctDep"),tax=num("ctTax");
     const ok=retail>0&&has("ctMargin");
     const stripped=ok?retail*(1-m/100):0;
     const full=ok?stripped*(1+tax/100)+dep:0;
     const profit=ok?retail-stripped:0;
     $("ctFull").textContent=money(full);$("ctStripped").textContent=money(stripped);$("ctProfit").textContent=money(profit);
-    $("ctNote").textContent=ok?"Pay no more than "+money(full)+" per unit on the invoice.":"Enter a retail price and a target margin.";
+    $("ctNote").textContent=ok?"Pay no more than "+money(full)+" per unit on the invoice."+(mIn>90?" (Target margin capped at 90%.)":""):"Enter a retail price and a target margin.";
     return {retail,m,dep,tax,stripped,full,profit,ok};
   }
   // deposit and tax are shared with the Retail tab
@@ -876,8 +916,9 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
   $("ctSendBtn").addEventListener("click",()=>{
     const r=calcCost();
     if(!r.ok){flash("ctFeedback","Enter a retail price and a target margin first.");return}
-    fullCostInput.value=r.full.toFixed(2);marginSlider.value=Math.min(75,Math.max(5,r.m));calculate();showTab("retail");
-    setFeedback("Loaded from the Cost tab.");
+    const sm=Math.min(90,Math.max(1,r.m));
+    fullCostInput.value=r.full.toFixed(2);marginSlider.value=sm;calculate();showTab("retail");
+    setFeedback(sm!==r.m?"Loaded from the Cost tab. Margin set to "+sm+"% (the Retail tab allows 1–90%).":"Loaded from the Cost tab.");
   });
 
   window.clearActive=function(){
