@@ -37,6 +37,26 @@ input[type=number]{-moz-appearance:textfield}
 @media (hover:hover) and (pointer:fine){#calcKbdHint{display:block}}
 .ck.eq{background:#fbbf24;border-color:#fbbf24;color:#0f172a;font-size:30px}
 .ck.zero{grid-column:span 2;text-align:left;padding-left:min(7.5vw,30px)}
+/* inputs vs results (build 9) */
+.app-shell main input[type=number],.app-shell main input[type=text]{border-width:1.5px;border-color:#94a3b8;background-color:#fff;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.app-shell main section:not(.out-card):has(input){background:#eef2f7;border-color:#d5dde8}
+.app-shell main section:not(.out-card):has(input) .border-slate-100{border-color:#cbd5e1}
+.app-shell main section:not(.out-card):has(input) [data-deposit]:not(.bg-indigo-600),.app-shell main section:not(.out-card):has(input) #taxDivisorLabel{background:#fff;border:1px solid #cbd5e1}
+.app-shell main section:not(.out-card):has(input) button.border-slate-200{background:#fff;border-color:#cbd5e1}
+.app-shell main section:not(.out-card):has(input) .pill-in{background:#fff;border-color:#cbd5e1}
+.app-shell main input#mgPromo{border-color:#f59e0b;background-color:#fffbeb}
+.app-shell main input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+.pill-in{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.pill-out{background:#4f46e5;color:#fff}
+.pill-out.amber{background:#f59e0b;color:#1e1b4b}
+.out-card{background:#eef2ff!important;border-color:#c7d2fe!important}
+.out-card.amber{background:#fffbeb!important;border-color:#fcd34d!important}
+.out-card .tile{background:#fff!important;box-shadow:0 1px 2px rgba(30,27,75,.06)}
+.res-chip{background:#eef2ff!important;border-color:#c7d2fe!important}
+.preset-on{border-color:#4f46e5!important;background:#eef2ff!important;box-shadow:0 0 0 1.5px #4f46e5}
+.preset-on .pchk{display:inline-flex}
+.pchk{display:none;width:14px;height:14px;border-radius:9999px;background:#4f46e5;color:#fff;font-size:9px;font-weight:900;align-items:center;justify-content:center;flex-shrink:0}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased">
@@ -56,7 +76,7 @@ input[type=number]{-moz-appearance:textfield}
   <div id="retailView" class="flex-1 flex flex-col">
   <header class="tabhead bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white px-4 pt-3.5 pb-4 border-b border-indigo-900/50">
     <div class="flex items-center justify-between gap-2">
-      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins™</span>
+      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins</span>
       <span id="tierIndicator" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200"></span>
     </div>
     <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Retail Price</h1>
@@ -72,7 +92,7 @@ input[type=number]{-moz-appearance:textfield}
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="text-xs font-bold text-slate-800">Full Cost <span class="font-normal text-slate-500">(Invoice incl. Deposit &amp; Tax)</span></div>
-        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">Input</span>
+        <span class="pill pill-in">Enter</span>
       </div>
       <div class="relative">
         <span class="cur-sym pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
@@ -102,7 +122,7 @@ input[type=number]{-moz-appearance:textfield}
             <input id="taxRateInput" type="number" step="0.1" min="0" max="100" value="5" inputmode="decimal" class="w-full pl-3 pr-7 py-2 rounded-lg border border-slate-200 outline-none text-sm font-semibold text-slate-800" />
             <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
           </div>
-          <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-right min-w-[112px]">
+          <div class="res-chip px-3 py-2 rounded-lg border text-right min-w-[112px]">
             <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Stripped Cost</div>
             <div id="strippedCostDisplay" class="text-sm font-extrabold text-indigo-700">$1.50</div>
           </div>
@@ -112,12 +132,16 @@ input[type=number]{-moz-appearance:textfield}
     </section>
 
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
-      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Target Gross Margin</span><span id="marginBadge" class="text-xs font-extrabold text-indigo-600">32.0%</span></div>
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Target Gross Margin <span class="pill pill-in ml-1">Enter</span></span><span id="marginBadge" class="text-xs font-extrabold text-indigo-600">32.0%</span></div>
       <input id="marginSlider" type="range" min="1" max="90" step="0.1" value="32" class="w-full accent-indigo-600 h-2 bg-slate-200 rounded-lg cursor-pointer" />
-      <div class="grid grid-cols-3 gap-2 pt-1">
-        <div class="p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-100"><div class="text-[10px] font-semibold text-indigo-700 uppercase">Retail Price</div><div id="retailPriceDisplay" class="text-base font-extrabold text-slate-900 mt-0.5">$2.21</div></div>
-        <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100"><div class="text-[10px] font-semibold text-emerald-700 uppercase">Gross Profit</div><div id="grossProfitDisplay" class="text-base font-extrabold text-emerald-700 mt-0.5">$0.71</div></div>
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] font-semibold text-slate-600 uppercase">Markup</div><div id="markupDisplay" class="text-base font-extrabold text-slate-800 mt-0.5">47.1%</div></div>
+    </section>
+
+    <section class="out-card bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Your Retail Price</span><span class="pill pill-out">Results</span></div>
+      <div class="grid grid-cols-3 gap-2">
+        <div class="tile p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-100"><div class="text-[10px] font-semibold text-indigo-700 uppercase">Retail Price</div><div id="retailPriceDisplay" class="text-base font-extrabold text-slate-900 mt-0.5">$2.21</div></div>
+        <div class="tile p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100"><div class="text-[10px] font-semibold text-emerald-700 uppercase">Gross Profit</div><div id="grossProfitDisplay" class="text-base font-extrabold text-emerald-700 mt-0.5">$0.71</div></div>
+        <div class="tile p-2.5 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] font-semibold text-slate-600 uppercase">Markup</div><div id="markupDisplay" class="text-base font-extrabold text-slate-800 mt-0.5">47.1%</div></div>
       </div>
       <div class="pt-1">
         <div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1"><span>Stripped Cost Share</span><span>Gross Margin Share</span></div>
@@ -133,30 +157,26 @@ input[type=number]{-moz-appearance:textfield}
         <input id="skuNameInput" type="text" placeholder="SKU name (e.g., Cola 12pk)" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 outline-none text-xs font-medium text-slate-800" />
         <button id="saveSkuBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save SKU</button>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="copySummaryBtn" type="button" class="col-span-2 py-2 px-3 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Copy Summary</button>
-        
-      </div>
-      <p id="statusFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px]"></p>
-    </section>
-  <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
+      <button id="copySummaryBtn" type="button" class="w-full py-2 px-3 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Copy Summary</button>
       <button id="exportCsvBtn" type="button" class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Export CSV</button>
-      <p id="csvFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px] text-center"></p>
       <button id="backupBtn" type="button" class="w-full py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Backup / Restore Presets</button>
+      <p id="statusFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px] text-center"></p>
+      <p id="csvFeedback" class="hidden"></p>
     </section>
-    <p class="px-1 pb-1 text-[10px] leading-snug text-slate-400 text-center">For calculation purposes only. Not financial, tax or legal advice. You are responsible for your pricing and purchasing decisions. <a href="https://interactivemargins.ca/#disclaimer" class="underline">Disclaimer</a></p>
+    <p class="px-1 pb-1 text-[10px] leading-snug text-slate-400 text-center">For calculation purposes only. Not financial, tax or legal advice. You are responsible for your pricing and purchasing decisions. <a href="https://interactivemargins.github.io/interactive-margin-calculator/#disclaimer" class="underline">Disclaimer</a></p>
   </main>
   </div>
   <div id="marginView" class="flex-1 flex-col" style="display:none">
   <header class="tabhead bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white px-4 pt-3.5 pb-4 border-b border-indigo-900/50">
     <div class="flex items-center justify-between gap-2">
-      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins™</span>
+      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins</span>
     </div>
     <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Margin</h1>
     <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
   </header>
   <main class="flex-1 px-3 py-3 space-y-3">
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Your Numbers</span><span class="pill pill-in">Enter</span></div>
       <div>
         <label for="mgFull" class="block text-[11px] font-bold tracking-wide uppercase text-slate-500 mb-1">Full Cost (invoice incl. deposit &amp; tax)</label>
         <div class="relative"><span class="cur-sym pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span><input id="mgFull" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full pl-7 pr-3 py-2.5 rounded-lg border border-slate-300 outline-none text-base font-bold text-slate-900 bg-white" /></div>
@@ -179,32 +199,37 @@ input[type=number]{-moz-appearance:textfield}
         <label for="mgPromo" class="block text-[11px] font-bold tracking-wide uppercase text-slate-500 mb-1">Promotional price <span class="normal-case font-semibold text-slate-400">(optional)</span></label>
         <div class="relative"><span class="cur-sym pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span><input id="mgPromo" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full pl-7 pr-3 py-2.5 rounded-lg border border-amber-300 outline-none text-base font-bold text-slate-900 bg-amber-50/40" /></div>
       </div>
-      <div class="flex items-center justify-between rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5"><span class="text-[11px] font-bold tracking-wide uppercase text-amber-700">Promotional saving</span><span id="mgPDiscount" class="text-sm font-extrabold text-slate-900">&mdash;</span></div>
     </section>
-    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
-      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Your Gross Margin</span><span id="mgMarginBadge" class="text-xs font-extrabold text-indigo-600">&mdash;</span></div>
+    <section class="out-card bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Your Gross Margin <span id="mgMarginBadge" class="ml-1 text-xs font-extrabold text-indigo-600">&mdash;</span></span><span class="pill pill-out">Results</span></div>
       <div class="grid grid-cols-3 gap-2">
-        <div class="p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-100 text-indigo-700"><div class="text-[10px] font-semibold uppercase">Margin</div><div id="mgMargin" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
-        <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100 text-emerald-700"><div class="text-[10px] font-semibold uppercase">Gross Profit</div><div id="mgProfit" class="text-base font-extrabold mt-0.5">$0.00</div></div>
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><div class="text-[10px] font-semibold uppercase">Markup</div><div id="mgMarkup" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
+        <div class="tile p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-100 text-indigo-700"><div class="text-[10px] font-semibold uppercase">Margin</div><div id="mgMargin" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
+        <div class="tile p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100 text-emerald-700"><div class="text-[10px] font-semibold uppercase">Gross Profit</div><div id="mgProfit" class="text-base font-extrabold mt-0.5">$0.00</div></div>
+        <div class="tile p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><div class="text-[10px] font-semibold uppercase">Markup</div><div id="mgMarkup" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
       </div>
-      <div class="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-200 px-3 py-2"><span class="text-[11px] font-semibold uppercase text-slate-500">Stripped cost</span><span id="mgStripped" class="text-sm font-extrabold text-indigo-700">$0.00</span></div>
+      <div class="tile flex items-center justify-between rounded-lg bg-slate-50 border border-slate-200 px-3 py-2"><span class="text-[11px] font-semibold uppercase text-slate-500">Stripped cost</span><span id="mgStripped" class="text-sm font-extrabold text-indigo-700">$0.00</span></div>
       <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex"><div id="mgBarCost" class="bg-indigo-600 h-full" style="width:100%"></div><div id="mgBarProfit" class="bg-emerald-500 h-full" style="width:0%"></div></div>
       <p id="mgNote" class="text-[11px] text-slate-500 min-h-[14px]"></p>
     </section>
-    <section id="mgPromoSection" class="bg-white rounded-xl p-3 border border-amber-200 space-y-2.5">
-      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Promotional Gross Margin</span><span id="mgPMarginBadge" class="text-xs font-extrabold text-amber-600">&mdash;</span></div>
+    <section id="mgPromoSection" class="out-card amber bg-white rounded-xl p-3 border border-amber-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Promotional Gross Margin <span id="mgPMarginBadge" class="ml-1 text-xs font-extrabold text-amber-600">&mdash;</span></span><span class="pill pill-out amber">Results</span></div>
+      <div class="flex items-center justify-between rounded-lg tile border border-amber-200 px-3 py-2.5"><span class="text-[11px] font-bold tracking-wide uppercase text-amber-700">Promotional saving</span><span id="mgPDiscount" class="text-sm font-extrabold text-slate-900">&mdash;</span></div>
       <div class="grid grid-cols-3 gap-2">
-        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-100 text-amber-700"><div class="text-[10px] font-semibold uppercase">Margin</div><div id="mgPMargin" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
-        <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100 text-emerald-700"><div class="text-[10px] font-semibold uppercase">Gross Profit</div><div id="mgPProfit" class="text-base font-extrabold mt-0.5">$0.00</div></div>
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><div class="text-[10px] font-semibold uppercase">Markup</div><div id="mgPMarkup" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
+        <div class="tile p-2.5 rounded-lg bg-amber-50 border border-amber-100 text-amber-700"><div class="text-[10px] font-semibold uppercase">Margin</div><div id="mgPMargin" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
+        <div class="tile p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100 text-emerald-700"><div class="text-[10px] font-semibold uppercase">Gross Profit</div><div id="mgPProfit" class="text-base font-extrabold mt-0.5">$0.00</div></div>
+        <div class="tile p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><div class="text-[10px] font-semibold uppercase">Markup</div><div id="mgPMarkup" class="text-base font-extrabold mt-0.5">&mdash;</div></div>
       </div>
-      <div class="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-200 px-3 py-2"><span class="text-[11px] font-semibold uppercase text-slate-500">Margin change vs regular</span><span id="mgPChange" class="text-sm font-extrabold text-slate-800">&mdash;</span></div>
+      <div class="tile flex items-center justify-between rounded-lg bg-slate-50 border border-slate-200 px-3 py-2"><span class="text-[11px] font-semibold uppercase text-slate-500">Margin change vs regular</span><span id="mgPChange" class="text-sm font-extrabold text-slate-800">&mdash;</span></div>
       <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex"><div id="mgPBarCost" class="bg-indigo-600 h-full" style="width:100%"></div><div id="mgPBarProfit" class="bg-amber-400 h-full" style="width:0%"></div></div>
       <p id="mgPNote" class="text-[11px] text-slate-500 min-h-[14px]"></p>
     </section>
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+      <div class="flex gap-2">
+        <input id="mgSkuName" type="text" placeholder="SKU name (e.g., Cola 12pk)" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 outline-none text-xs font-medium text-slate-800" />
+        <button id="mgSaveSkuBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save SKU</button>
+      </div>
       <button id="mgCopyBtn" type="button" class="w-full py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Copy Summary</button>
+      <button id="mgCsvBtn" type="button" class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Export CSV</button>
       <p id="mgFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px] text-center"></p>
     </section>
   </main>
@@ -212,13 +237,14 @@ input[type=number]{-moz-appearance:textfield}
   <div id="costView" class="flex-1 flex-col" style="display:none">
   <header class="tabhead bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white px-4 pt-3.5 pb-4 border-b border-indigo-900/50">
     <div class="flex items-center justify-between gap-2">
-      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins™</span>
+      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins</span>
     </div>
     <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Cost</h1>
     <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
   </header>
   <main class="flex-1 px-3 py-3 space-y-3">
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Your Numbers</span><span class="pill pill-in">Enter</span></div>
       <div>
         <label for="ctRetail" class="block text-[11px] font-bold tracking-wide uppercase text-slate-500 mb-1">Retail (selling) price</label>
         <div class="relative"><span class="cur-sym pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span><input id="ctRetail" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full pl-7 pr-3 py-2.5 rounded-lg border border-slate-300 outline-none text-base font-bold text-slate-900 bg-white" /></div>
@@ -238,20 +264,25 @@ input[type=number]{-moz-appearance:textfield}
       </div>
       </div>
     </section>
-    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
-      <div class="text-xs font-bold text-slate-800">Most you can pay</div>
-      <div class="rounded-lg bg-indigo-50/80 border border-indigo-100 px-3 py-3 flex items-center justify-between"><span class="text-[11px] font-semibold uppercase text-indigo-700">Full cost (invoice)</span><span id="ctFull" class="text-xl font-extrabold text-slate-900">$0.00</span></div>
+    <section class="out-card bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-800">Most You Can Pay</span><span class="pill pill-out">Results</span></div>
+      <div class="tile rounded-lg bg-indigo-50/80 border border-indigo-100 px-3 py-3 flex items-center justify-between"><span class="text-[11px] font-semibold uppercase text-indigo-700">Full cost (invoice)</span><span id="ctFull" class="text-xl font-extrabold text-slate-900">$0.00</span></div>
       <div class="grid grid-cols-2 gap-2">
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><div class="text-[10px] font-semibold uppercase">Stripped cost</div><div id="ctStripped" class="text-base font-extrabold mt-0.5">$0.00</div></div>
-        <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100 text-emerald-700"><div class="text-[10px] font-semibold uppercase">Gross Profit</div><div id="ctProfit" class="text-base font-extrabold mt-0.5">$0.00</div></div>
+        <div class="tile p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600"><div class="text-[10px] font-semibold uppercase">Stripped cost</div><div id="ctStripped" class="text-base font-extrabold mt-0.5">$0.00</div></div>
+        <div class="tile p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-100 text-emerald-700"><div class="text-[10px] font-semibold uppercase">Gross Profit</div><div id="ctProfit" class="text-base font-extrabold mt-0.5">$0.00</div></div>
       </div>
       <p id="ctNote" class="text-[11px] text-slate-500 min-h-[14px]"></p>
     </section>
     <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+      <div class="flex gap-2">
+        <input id="ctSkuName" type="text" placeholder="SKU name (e.g., Cola 12pk)" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 outline-none text-xs font-medium text-slate-800" />
+        <button id="ctSaveSkuBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save SKU</button>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <button id="ctCopyBtn" type="button" class="py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">Copy Summary</button>
         <button id="ctSendBtn" type="button" class="py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Use in Retail tab</button>
       </div>
+      <button id="ctCsvBtn" type="button" class="w-full py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Export CSV</button>
       <p id="ctFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px] text-center"></p>
     </section>
   </main>
@@ -259,7 +290,7 @@ input[type=number]{-moz-appearance:textfield}
   <div id="calcView" class="flex-1">
   <header class="tabhead bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white px-4 pt-3.5 pb-4 border-b border-indigo-900/50">
     <div class="flex items-center justify-between gap-2">
-      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins™</span>
+      <span class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins</span>
     </div>
     <h1 class="mt-1 text-[21px] leading-tight font-extrabold tracking-tight">Calculator</h1>
     <p class="mt-0.5 text-xs text-indigo-200/90 leading-snug">Know your true cost. Protect your profit.</p>
@@ -296,8 +327,8 @@ input[type=number]{-moz-appearance:textfield}
 </div>
 
 <nav id="tabbar" aria-label="Tabs"><div class="inner">
-  <button type="button" id="tabRetail" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Retail</span></button>
   <button type="button" id="tabMargin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>Margin</span></button>
+  <button type="button" id="tabRetail" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Retail</span></button>
   <button type="button" id="tabCost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5C17 4.6 14.8 3.5 12 3.5S7 4.8 7 7c0 4.5 10 2.5 10 7 0 2.2-2.2 3.5-5 3.5s-5-1.1-5-3"/></svg><span>Cost</span></button>
   <button type="button" id="tabCalc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg><span>Calculator</span></button>
 </div></nav>
@@ -328,7 +359,7 @@ input[type=number]{-moz-appearance:textfield}
       <button id="pwRetryBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">Try Again</button>
     </div>
     <div id="pwBody" class="hidden flex-1 flex flex-col">
-      <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins™</div>
+      <div class="text-[10px] font-bold tracking-[0.18em] uppercase text-amber-300">Interactive Margins</div>
       <h2 class="mt-1 text-2xl font-extrabold tracking-tight">Interactive Margin Calculator</h2>
       <p class="mt-1 text-sm text-indigo-200/90">Know your true cost. Protect your profit.</p>
       <ul class="mt-4 space-y-1.5 text-sm text-slate-200">
@@ -360,7 +391,7 @@ input[type=number]{-moz-appearance:textfield}
       </div>
       <div class="mt-3 flex items-center justify-center gap-4 text-[11px] text-slate-400">
         <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" class="underline">Terms of Use</a>
-        <a href="https://interactivemargins.ca/#privacy" class="underline">Privacy Policy</a>
+        <a href="https://interactivemargins.github.io/interactive-margin-calculator/#privacy" class="underline">Privacy Policy</a>
       </div>
     </div>
   </div>
@@ -396,7 +427,7 @@ input[type=number]{-moz-appearance:textfield}
     <p class="text-xs text-slate-600 leading-relaxed"><strong>Stripped Cost:</strong> (Full Cost − Deposit) ÷ (1 + Tax Rate)</p>
     <p class="text-xs text-slate-600 leading-relaxed"><strong>Retail Price:</strong> Stripped Cost ÷ (1 − Gross Margin)</p>
     <p class="text-xs text-slate-600 leading-relaxed"><strong>Markup:</strong> (Retail Price − Stripped Cost) ÷ Stripped Cost</p>
-    <p class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed"><strong>Disclaimer:</strong> This app is a calculator only. Results depend on the figures you enter and are not financial, tax or legal advice. You are solely responsible for your pricing and purchasing decisions. <a class="underline" href="https://interactivemargins.ca/#disclaimer">Read the full disclaimer</a></p>
+    <p class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed"><strong>Disclaimer:</strong> This app is a calculator only. Results depend on the figures you enter and are not financial, tax or legal advice. You are solely responsible for your pricing and purchasing decisions. <a class="underline" href="https://interactivemargins.github.io/interactive-margin-calculator/#disclaimer">Read the full disclaimer</a></p>
     <div id="acctBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
       <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Subscription</div>
       <p id="acctStatus" class="text-xs text-slate-600"></p>
@@ -405,7 +436,7 @@ input[type=number]{-moz-appearance:textfield}
         <button id="acctRestoreBtn" type="button" class="py-2 rounded-lg bg-slate-100 text-xs font-bold text-slate-800">Restore Purchases</button>
         <button id="acctRedeemBtn" type="button" class="col-span-2 py-2 rounded-lg bg-slate-100 text-xs font-bold text-slate-800">Redeem Code</button>
       </div>
-      <p class="text-[11px] text-slate-500"><a class="underline" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a> &middot; <a class="underline" href="https://interactivemargins.ca/#privacy">Privacy Policy</a></p>
+      <p class="text-[11px] text-slate-500"><a class="underline" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a> &middot; <a class="underline" href="https://interactivemargins.github.io/interactive-margin-calculator/#privacy">Privacy Policy</a></p>
     </div>
   </div>
 </div>
@@ -444,7 +475,7 @@ function allCurrencies(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const show=id=>{const m=$(id);m.classList.remove("hidden");m.classList.add("flex")};
 const hide=id=>{const m=$(id);m.classList.add("hidden");m.classList.remove("flex")};
-function setFeedback(msg,err=false){statusFeedback.textContent=msg;{const cf=$("csvFeedback");if(cf)cf.textContent=/CSV/.test(msg)?msg:""}statusFeedback.className="text-[11px] font-medium min-h-[16px] "+(err?"text-rose-600":"text-emerald-700")}
+function setFeedback(msg,err=false){statusFeedback.textContent=msg;{const cf=$("csvFeedback");if(cf)cf.textContent=/CSV/.test(msg)?msg:""}statusFeedback.className="text-[11px] font-medium min-h-[16px] text-center "+(err?"text-rose-600":"text-emerald-700")}
 function calculate(){
   const fullCost=Math.max(0,parseFloat(fullCostInput.value)||0);
   const deposit=Math.max(0,parseFloat(depositInput.value)||0);
@@ -467,6 +498,7 @@ function calculate(){
   $("markupDisplay").textContent=markupPct.toFixed(1)+"%";
   const cs=Math.min(100,Math.max(0,100-marginPct));
   $("costBar").style.width=cs+"%";$("profitBar").style.width=(100-cs)+"%";
+  try{markActivePreset()}catch(e){}
   return {fullCost,deposit,taxPct,marginPct,strippedCost,retailPrice,grossProfit,markupPct};
 }
 function syncDepositChips(){
@@ -481,9 +513,10 @@ function renderSkus(filter=""){
   const c=$("skuListContainer"),q=filter.trim().toLowerCase();
   const list=skus.filter(s=>String(s.name).toLowerCase().includes(q));
   if(!list.length){c.innerHTML='<div class="text-xs text-slate-400 text-center py-6">No saved SKUs yet.</div>';return}
-  c.innerHTML=list.map(i=>`<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2"><button type="button" data-load-id="${esc(i.id)}" class="text-left flex-1 min-w-0"><div class="text-xs font-bold text-slate-900 truncate">${esc(i.name)}</div><div class="text-[11px] text-slate-500">Stripped ${fmt(Number(i.strippedCost))} → Retail ${fmt(Number(i.retailPrice))} (${esc(i.marginPct)}%)</div></button><button type="button" data-delete-id="${esc(i.id)}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button></div>`).join("");
+  c.innerHTML=list.map(i=>`<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2"><button type="button" data-load-id="${esc(i.id)}" class="text-left flex-1 min-w-0"><div class="text-xs font-bold text-slate-900 truncate">${esc(i.name)}</div><div class="text-[11px] text-slate-500">${i.src&&i.src!=="retail"?'<span class="px-1.5 py-px mr-1 rounded bg-indigo-100 text-indigo-700 text-[9px] font-bold uppercase">'+esc(SKU_SRC[i.src]||"")+'</span>':""}${i.src==="cost"?"Pay up to "+fmt(Number(i.fullCost))+" → Retail "+fmt(Number(i.retailPrice)):"Stripped "+fmt(Number(i.strippedCost))+" → Retail "+fmt(Number(i.retailPrice))} (${esc(i.marginPct)}%)</div></button><button type="button" data-delete-id="${esc(i.id)}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button></div>`).join("");
   c.querySelectorAll("[data-load-id]").forEach(b=>b.addEventListener("click",()=>{
     const f=skus.find(x=>x.id===b.dataset.loadId);if(!f)return;
+    if((f.src==="margin"||f.src==="cost")&&window.loadSkuToTab){hide("skusModal");window.loadSkuToTab(f);return}
     fullCostInput.value=f.fullCost;depositInput.value=f.deposit;taxRateInput.value=f.taxPct;marginSlider.value=f.marginPct;
     calculate();hide("skusModal");if(window.showTab)showTab("retail");
   }));
@@ -503,7 +536,7 @@ $("confirmDeleteYesBtn").addEventListener("click",()=>{
 $("saveSkuBtn").addEventListener("click",()=>{
   const m=calculate();
   const name=skuNameInput.value.trim()||"SKU #"+(skus.length+1);
-  skus.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),name,fullCost:m.fullCost,deposit:m.deposit,taxPct:m.taxPct,marginPct:m.marginPct,strippedCost:m.strippedCost,retailPrice:m.retailPrice});
+  skus.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),src:"retail",name,fullCost:m.fullCost,deposit:m.deposit,taxPct:m.taxPct,marginPct:m.marginPct,strippedCost:m.strippedCost,retailPrice:m.retailPrice});
   save(STORAGE_KEY,skus);skuNameInput.value="";updateSkuBadge();setFeedback('Saved "'+name+'".');
 });
 async function writeClipboard(t){
@@ -518,33 +551,49 @@ $("copySummaryBtn").addEventListener("click",()=>{
   const m=calculate();
   copyText(`Full Cost: ${fmt(m.fullCost)} | Deposit: ${fmt(m.deposit)} | Tax: ${m.taxPct}% | Stripped: ${fmt(m.strippedCost)} | Margin: ${m.marginPct.toFixed(1)}% | Retail: ${fmt(m.retailPrice)}`,"Summary copied to clipboard.");
 });
-$("exportCsvBtn").addEventListener("click",()=>{
+const SKU_SRC={retail:"Retail",margin:"Margin",cost:"Cost"};
+function exportCsv(done){
+  done=done||setFeedback;
+  if(!skus.length){done("No saved SKUs to export yet.",true);return}
   const q=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
-  const rows=[["Name",`Full Cost (${CUR})`,`Deposit (${CUR})`,"Tax %",`Stripped Cost (${CUR})`,"Margin %",`Retail Price (${CUR})`],...skus.map(s=>[q(s.name),s.fullCost,s.deposit,s.taxPct,Number(s.strippedCost).toFixed(2),s.marginPct,Number(s.retailPrice).toFixed(2)])];
+  const rows=[["Name","Tab",`Full Cost (${CUR})`,`Deposit (${CUR})`,"Tax %",`Stripped Cost (${CUR})`,"Margin %",`Retail Price (${CUR})`,`Promo Price (${CUR})`,"Promo Margin %"],...skus.map(s=>[q(s.name),SKU_SRC[s.src]||"Retail",s.fullCost,s.deposit,s.taxPct,Number(s.strippedCost).toFixed(2),s.marginPct,Number(s.retailPrice).toFixed(2),s.promoPrice!=null?Number(s.promoPrice).toFixed(2):"",s.promoMarginPct!=null?s.promoMarginPct:""])];
   try{
     const csv="\uFEFF"+rows.map(r=>r.join(",")).join("\r\n");
     const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
     const url=URL.createObjectURL(blob);
     const a=document.createElement("a");a.href=url;a.download="margin-skus.csv";a.style.display="none";
     document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);setFeedback("CSV exported.");
-  }catch(e){copyText(rows.map(r=>r.join(",")).join("\n"),"CSV copied to clipboard.")}
-});
+    setTimeout(()=>URL.revokeObjectURL(url),1500);done("CSV exported.");
+  }catch(e){writeClipboard(rows.map(r=>r.join(",")).join("\n")).then(ok=>done(ok?"CSV copied to clipboard.":"Unable to export here.",!ok))}
+}
+$("exportCsvBtn").addEventListener("click",()=>exportCsv());
 const PRESETS_KEY="imc_presets_v1";
 let presets=load(PRESETS_KEY,null);
 if(!Array.isArray(presets))presets=[{id:"p-4cans",name:"4 Cans",cost:13.02,deposit:0.4,tax:5,margin:32},{id:"p-bottle",name:"Bottle",cost:12.99,deposit:0.1,tax:5,margin:32},{id:"p-standard",name:"Standard",cost:9.99,deposit:0.1,tax:5,margin:29}];
 let presetEditMode=false,editingPresetId=null,confirmPresetDelete=false;
+function presetMatches(p){
+  const eq=(a,b)=>Math.abs((parseFloat(a)||0)-(parseFloat(b)||0))<0.005;
+  return eq(fullCostInput.value,p.cost)&&eq(depositInput.value,p.deposit)&&eq(taxRateInput.value,p.tax)&&eq(marginSlider.value,p.margin);
+}
+function markActivePreset(){
+  if(typeof presets==="undefined"||!Array.isArray(presets))return;
+  document.querySelectorAll("#presetGrid [data-pid]").forEach(b=>{
+    const p=presets.find(x=>x.id===b.dataset.pid),on=!presetEditMode&&!!p&&presetMatches(p);
+    b.classList.toggle("preset-on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
 function applyPreset(p){fullCostInput.value=p.cost;depositInput.value=p.deposit;taxRateInput.value=p.tax;marginSlider.value=p.margin;calculate()}
 function renderPresets(){
   const g=$("presetGrid"),editing=presetEditMode;
   $("editPresetsLabel").textContent=editing?"Done":"Edit";
   $("presetHint").textContent=editing?"Tap one to edit":"Tap to load";
   if(!presets.length){g.innerHTML='<div class="col-span-3 text-[11px] text-slate-400 text-center py-2">No presets yet. Tap + Add.</div>';return}
-  g.innerHTML=presets.map(p=>`<button type="button" data-pid="${esc(p.id)}" class="text-left px-2 py-2 rounded-lg border ${editing?"border-indigo-500 bg-indigo-50/50":"border-slate-200"}"><div class="text-[11px] font-bold text-slate-800 truncate">${esc(p.name)}</div><div class="text-[10px] text-slate-500 truncate">${fmt(Number(p.cost))} · ${fmt(Number(p.deposit))} · ${esc(p.margin)}%</div></button>`).join("");
+  g.innerHTML=presets.map(p=>`<button type="button" data-pid="${esc(p.id)}" class="text-left px-2 py-2 rounded-lg border ${editing?"border-indigo-500 bg-indigo-50/50":"border-slate-200"}"><div class="flex items-center gap-1"><span class="pchk" aria-hidden="true">✓</span><span class="text-[11px] font-bold text-slate-800 truncate">${esc(p.name)}</span></div><div class="text-[10px] text-slate-500 truncate">${fmt(Number(p.cost))} · ${fmt(Number(p.deposit))} · ${esc(p.margin)}%</div></button>`).join("");
   g.querySelectorAll("[data-pid]").forEach(b=>b.addEventListener("click",()=>{
     const p=presets.find(x=>x.id===b.dataset.pid);if(!p)return;
     if(presetEditMode)openPresetEditor(p.id);else applyPreset(p);
   }));
+  try{markActivePreset()}catch(e){}
 }
 function openPresetEditor(id){
   editingPresetId=id;confirmPresetDelete=false;
@@ -951,6 +1000,32 @@ function initAccess(){if(NATIVE)startLoading();else renderAccess()}
     fullCostInput.value=r.full.toFixed(2);marginSlider.value=sm;calculate();showTab("retail");
     setFeedback(sm!==r.m?"Loaded from the Cost tab. Margin set to "+sm+"% (the Retail tab allows 1–90%).":"Loaded from the Cost tab.");
   });
+
+  function addSku(src,nameId,r,fb){
+    const name=$(nameId).value.trim()||"SKU #"+(skus.length+1);
+    const sku={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),src,name,fullCost:+r.full.toFixed(2),deposit:r.dep,taxPct:r.tax,strippedCost:r.stripped,retailPrice:r.retail};
+    if(src==="margin"){sku.marginPct=+r.margin.toFixed(1);if(r.pOk){sku.promoPrice=r.promo;sku.promoMarginPct=+r.pMargin.toFixed(1)}}
+    else sku.marginPct=r.m;
+    skus.unshift(sku);save(STORAGE_KEY,skus);$(nameId).value="";updateSkuBadge();
+    flash(fb,'Saved "'+name+'".');
+  }
+  $("mgSaveSkuBtn").addEventListener("click",()=>{
+    const r=calcMargin();
+    if(!r.ok){flash("mgFeedback","Enter a full cost and a retail price first.");return}
+    addSku("margin","mgSkuName",r,"mgFeedback");
+  });
+  $("ctSaveSkuBtn").addEventListener("click",()=>{
+    const r=calcCost();
+    if(!r.ok){flash("ctFeedback","Enter a retail price and a target margin first.");return}
+    addSku("cost","ctSkuName",r,"ctFeedback");
+  });
+  $("mgCsvBtn").addEventListener("click",()=>exportCsv(t=>flash("mgFeedback",t)));
+  $("ctCsvBtn").addEventListener("click",()=>exportCsv(t=>flash("ctFeedback",t)));
+  window.loadSkuToTab=function(f){
+    depositInput.value=f.deposit;taxRateInput.value=f.taxPct;calculate();pullShared();
+    if(f.src==="margin"){$("mgFull").value=f.fullCost;$("mgRetail").value=f.retailPrice;$("mgPromo").value=f.promoPrice!=null?f.promoPrice:"";showTab("margin");flash("mgFeedback",'Loaded "'+f.name+'".')}
+    else{$("ctRetail").value=f.retailPrice;$("ctMargin").value=f.marginPct;showTab("cost");flash("ctFeedback",'Loaded "'+f.name+'".')}
+  };
 
   window.clearActive=function(){
     if(current==="retail"){fullCostInput.value="0.00";depositInput.value="0.00";calculate();pullShared();calcMargin();calcCost();setFeedback("Cleared cost and deposit.")}
